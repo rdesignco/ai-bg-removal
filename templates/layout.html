@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>rdesignco RemoveBG</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="logo">rdesignco</div>
+    <div>
+      <a class="badge" href="/">Home</a>
+      <a class="badge" href="/account">Account</a>
+      <a class="badge" href="https://stripe.com" target="_blank" rel="noreferrer">Stripe</a>
+    </div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+  <div class="footer">
+    © {{ 2025 }} rdesignco. All rights reserved.
+  </div>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

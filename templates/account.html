@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <div class="h1">Account</div>
+    {% if subscribed %}
+      <div class="h2">Your subscription is active</div>
+      <form id="portalForm">
+        <button class="btn" type="submit">Manage billing in Stripe</button>
+      </form>
+    {% else %}
+      <div class="h2">No active subscription</div>
+      <a class="btn" href="/">Subscribe</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

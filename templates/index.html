@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <div class="h1">rdesignco RemoveBG</div>
+    <div class="h2">One click background removal for clients and creators</div>
+    <div class="notice">You get one free export per browser session. Subscribe to unlock unlimited HD exports.</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <form id="uploadForm" enctype="multipart/form-data">
+        <label for="image">Select an image</label>
+        <input type="file" id="image" name="image" accept="image/*" required />
+        <button class="btn primary block" type="submit">Remove background</button>
+        <div class="notice" id="uploadNote"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      {% if subscribed %}
+        <div class="h2">Subscription active</div>
+        <div class="notice">Email: {{ email or "unknown" }}</div>
+        <form id="portalForm">
+          <button class="btn" type="submit">Manage billing</button>
+        </form>
+      {% else %}
+        <div class="h2">Unlock unlimited HD exports</div>
+        <form id="subscribeForm">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@domain.com" required />
+          <button class="btn primary block" type="submit">Subscribe</button>
+          <div class="notice">Recurring plan billed by Stripe</div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const uploadForm = document.getElementById('uploadForm');
+uploadForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(uploadForm);
+  const res = await fetch('/upload', { method:'POST', body: formData });
+  if (res.ok) {
+    // Download file
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'no-bg.png';
+    a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('uploadNote').textContent = 'Done. File downloaded';
+  } else {
+    const data = await res.json().catch(()=>({error:'Unknown error'}));
+    document.getElementById('uploadNote').textContent = 'Error: ' + (data.error || 'Unknown');
+  }
+});
+
+const subscribeForm = document.getElementById('subscribeForm');
+if (subscribeForm) {
+  subscribeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const res = await fetch('/create-checkout-session', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else alert(data.error || 'Failed to start checkout');
+  });
+}
+
+const portalForm = document.getElementById('portalForm');
+if (portalForm) {
+  portalForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/portal', { method:'POST' });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else alert(data.error || 'Failed to open portal');
+  });
+}
+</script>
+{% endblock %}
